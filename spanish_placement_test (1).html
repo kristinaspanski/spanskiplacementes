@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Španski Placement Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #f0f0f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #007bff;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .question-container:hover {
+            border-color: #007bff;
+            box-shadow: 0 5px 15px rgba(0,123,255,0.1);
+        }
+
+        .question-number {
+            background: #007bff;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            background: #f8f9fa;
+            border-color: #007bff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        .reading-passage {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            line-height: 1.6;
+            border-left: 4px solid #28a745;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .results {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(#4CAF50 0deg, #4CAF50 var(--score-angle), #e0e0e0 var(--score-angle), #e0e0e0 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .score-inner {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .score-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 20px 0;
+        }
+
+        .level-a1 { background: #ffecb3; color: #f57f17; }
+        .level-a2 { background: #dcedc8; color: #689f38; }
+        .level-b1 { background: #bbdefb; color: #1976d2; }
+        .level-b2 { background: #d1c4e9; color: #7b1fa2; }
+        .level-c1 { background: #ffcdd2; color: #d32f2f; }
+        .level-c2 { background: #f3e5f5; color: #8e24aa; }
+
+        .section-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 20px;
+            margin: 30px -30px 20px -30px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-container {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇪🇸 Španski Placement Test</h1>
+            <p>Otkrijte svoj nivo znanja španskog jezika</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content">
+            <!-- Instructions -->
+            <div class="instructions" id="instructions">
+                <h3>📋 Uputstva za test</h3>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.6;">
+                    <li>Test sadrži 25 pitanja podeljenih u 5 sekcija</li>
+                    <li>Odgovorite na pitanja po redu - nemojte preskakati</li>
+                    <li>Kada ne znate odgovor, označite "Ne znam"</li>
+                    <li>Test traje oko 15-20 minuta</li>
+                    <li>Na kraju ćete dobiti svoj CEFR nivo (A1-C2)</li>
+                </ul>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="startTest()">Počni Test 🚀</button>
+                </div>
+            </div>
+
+            <!-- Test Questions -->
+            <div id="testContent" class="hidden">
+                <!-- Questions will be inserted here by JavaScript -->
+            </div>
+
+            <!-- Results -->
+            <div id="results" class="hidden">
+                <div class="results">
+                    <h2>🎉 Rezultati vašeg testa</h2>
+                    <div class="score-circle" id="scoreCircle">
+                        <div class="score-inner">
+                            <div class="score-number" id="scoreNumber">0</div>
+                            <div>od 25</div>
+                        </div>
+                    </div>
+                    <div class="level-badge" id="levelBadge">A1</div>
+                    <div id="levelDescription"></div>
+                    <div style="margin-top: 30px;">
+                        <button class="btn btn-primary" onclick="restartTest()">Ponovi Test</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls" id="controls" style="display: none;">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">← Nazad</button>
+                <span id="questionCounter">Pitanje 1 od 25</span>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Dalje →</button>
+                <button class="btn btn-primary hidden" id="finishBtn" onclick="finishTest()">Završi Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // A1 Level Questions (1-5)
+            {
+                section: "A1 - Osnovni nivo",
+                question: "Kako se kaže 'zdravo' na španskom?",
+                type: "multiple",
+                options: ["Hola", "Adiós", "Gracias", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A1 - Osnovni nivo",
+                question: "Koje je značenje reči 'casa'?",
+                type: "multiple",
+                options: ["Kuća", "Automobil", "Škola", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A1 - Osnovni nivo",
+                question: "Kako se kaže 'Ja sam' na španskom?",
+                type: "multiple",
+                options: ["Yo soy", "Tú eres", "Él es", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A1 - Osnovni nivo",
+                question: "Izaberite ispravnu reč za 'crveno':",
+                type: "multiple",
+                options: ["Rojo", "Azul", "Verde", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A1 - Osnovni nivo",
+                question: "Dopunite: 'Me _____ María' (Zovem se Marija)",
+                type: "multiple",
+                options: ["llamo", "llamas", "llama", "Ne znam"],
+                correct: 0
+            },
+
+            // A2 Level Questions (6-10)
+            {
+                section: "A2 - Osnovni nivo",
+                question: "Izaberite pravi oblik glagola: 'Yo _____ español' (Govorim španski)",
+                type: "multiple",
+                options: ["hablo", "hablas", "habla", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A2 - Osnovni nivo",
+                question: "Što znači 'ayer'?",
+                type: "multiple",
+                options: ["Juče", "Danas", "Sutra", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A2 - Osnovni nivo",
+                question: "Dopunite: 'A mí _____ gusta el café' (Volim kafu)",
+                type: "multiple",
+                options: ["me", "te", "le", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A2 - Osnovni nivo",
+                question: "Koje je množina od 'niño'?",
+                type: "multiple",
+                options: ["niños", "niñas", "niñes", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "A2 - Osnovni nivo",
+                question: "Izaberite ispravnu prepozciju: 'Voy _____ la escuela' (Idem u školu)",
+                type: "multiple",
+                options: ["a", "en", "de", "Ne znam"],
+                correct: 0
+            },
+
+            // B1 Level Questions (11-15)
+            {
+                section: "B1 - Srednji nivo",
+                question: "Dopunite rečenicu: 'Si _____ tiempo, iría contigo' (Da imam vremena, išao bih s tobom)",
+                type: "multiple",
+                options: ["tuviera", "tengo", "tendré", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "B1 - Srednji nivo",
+                question: "Izaberite ispravnu formu: 'Espero que _____ bien' (Nadam se da si dobro)",
+                type: "multiple",
+                options: ["estés", "estás", "estarás", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "B1 - Srednji nivo",
+                question: "Pročitajte tekst i odgovorite na pitanje:",
+                type: "reading",
+                passage: "María trabaja en una oficina desde hace cinco años. Le gusta su trabajo porque tiene buenos compañeros y el horario es flexible. Sin embargo, últimamente está pensando en cambiar de profesión porque quiere hacer algo más creativo.",
+                question: "Zašto Marija razmišlja o promeni posla?",
+                options: ["Jer ne voli kolege", "Jer želi nešto kreativnije", "Jer je radno vreme loše", "Ne znam"],
+                correct: 1
+            },
+            {
+                section: "B1 - Srednji nivo",
+                question: "Koje je značenje izraza 'echar de menos'?",
+                type: "multiple",
+                options: ["Nedostajati", "Baciti", "Manje", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "B1 - Srednji nivo",
+                question: "Dopunite: 'Cuando _____ pequeño, vivía en el campo' (Kad sam bio mali, živeo sam na selu)",
+                type: "multiple",
+                options: ["era", "fui", "soy", "Ne znam"],
+                correct: 0
+            },
+
+            // B2 Level Questions (16-20)
+            {
+                section: "B2 - Viši srednji nivo",
+                question: "Izaberite pravi izraz: 'No me _____ la cabeza para los números'",
+                type: "multiple",
+                options: ["da", "hace", "pone", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "B2 - Viši srednji nivo",
+                question: "Dopunite rečenicu: 'Te lo habría dicho _____ lo hubiera sabido'",
+                type: "multiple",
+                options: ["si", "cuando", "aunque", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "B2 - Viši srednji nivo",
+                question: "Pročitajte tekst:",
+                type: "reading",
+                passage: "El fenómeno de la globalización ha transformado radicalmente la manera en que las empresas operan en el siglo XXI. No obstante, este proceso ha generado tanto beneficios como desafíos significativos para las economías emergentes, las cuales deben adaptarse constantemente a los cambios del mercado internacional.",
+                question: "Prema tekstu, globalizacija je:",
+                options: ["Samo pozitivna za ekonomije", "Transformisala način rada kompanija", "Neznatno uticala na tržište", "Ne znam"],
+                correct: 1
+            },
+            {
+                section: "B2 - Viši srednji nivo",
+                question: "Šta znači 'dar gato por liebre'?",
+                type: "multiple",
+                options: ["Prevariti nekoga", "Dati poklon", "Loviti mačke", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "B2 - Viši srednji nivo",
+                question: "Izaberite ispravnu formu: 'Es probable que ya _____ terminado'",
+                type: "multiple",
+                options: ["haya", "ha", "había", "Ne znam"],
+                correct: 0
+            },
+
+            // C1-C2 Level Questions (21-25)
+            {
+                section: "C1/C2 - Napredni nivo",
+                question: "Dopunite: 'Por muy inteligente que _____, no podrá resolver este problema'",
+                type: "multiple",
+                options: ["sea", "es", "será", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "C1/C2 - Napredni nivo",
+                question: "Izaberite sinonim za 'dilucidar':",
+                type: "multiple",
+                options: ["Aclarar", "Oscurecer", "Confundir", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "C1/C2 - Napredni nivo",
+                question: "Analizirajte tekst:",
+                type: "reading",
+                passage: "La hegemonía cultural occidental se ha visto cuestionada en las últimas décadas por el surgimiento de nuevos paradigmas epistemológicos que reivindican la validez de cosmovisiones alternativas. Este fenómeno supone un desafío para la universalización de ciertos principios que hasta ahora se consideraban inmutables.",
+                question: "Tekst sugeriše da:",
+                options: ["Zapadna kultura je nepromenjena", "Novi pristupi izazivaju dominaciju Zapada", "Principi su nepromenljivi", "Ne znam"],
+                correct: 1
+            },
+            {
+                section: "C1/C2 - Napredni nivo",
+                question: "Šta znači 'pecar de ingenuo'?",
+                type: "multiple",
+                options: ["Biti previše naivan", "Loviti ribu", "Grešiti", "Ne znam"],
+                correct: 0
+            },
+            {
+                section: "C1/C2 - Napredni nivo",
+                question: "Izaberite najpriklajniju formu: 'Habida cuenta _____ las circunstancias...'",
+                type: "multiple",
+                options: ["de", "que", "por", "Ne znam"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let currentSection = "";
+
+        function startTest() {
+            document.getElementById('instructions').classList.add('hidden');
+            document.getElementById('testContent').classList.remove('hidden');
+            document.getElementById('controls').style.display = 'flex';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            const testContent = document.getElementById('testContent');
+            
+            // Show section header if it's a new section
+            let sectionHeader = '';
+            if (question.section !== currentSection) {
+                currentSection = question.section;
+                sectionHeader = `<div class="section-header">${question.section}</div>`;
+            }
+            
+            let optionsHtml = '';
+            // Handle both multiple and reading type questions
+            if (question.type === 'multiple' || question.type === 'reading') {
+                optionsHtml = question.options.map((option, index) => `
+                    <div class="option" onclick="selectOption(${index})">
+                        <input type="radio" name="question${currentQuestion}" value="${index}" id="opt${index}">
+                        <label for="opt${index}">${option}</label>
+                    </div>
+                `).join('');
+            }
+
+            let passageHtml = question.passage ? `<div class="reading-passage">${question.passage}</div>` : '';
+
+            testContent.innerHTML = `
+                ${sectionHeader}
+                <div class="question-container">
+                    <div class="question-text">
+                        <span class="question-number">${currentQuestion + 1}</span>
+                        ${question.question}
+                    </div>
+                    ${passageHtml}
+                    <div class="options">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+
+            // Restore previous answer if exists
+            if (answers[currentQuestion] !== undefined) {
+                const selectedOption = document.querySelector(`input[value="${answers[currentQuestion]}"]`);
+                if (selectedOption) {
+                    selectedOption.checked = true;
+                    selectedOption.closest('.option').classList.add('selected');
+                }
+            }
+
+            updateProgress();
+            updateControls();
+        }
+
+        function selectOption(optionIndex) {
+            // Clear previous selections
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select current option
+            const selectedOption = document.querySelector(`input[value="${optionIndex}"]`);
+            selectedOption.checked = true;
+            selectedOption.closest('.option').classList.add('selected');
+            
+            // Store answer
+            answers[currentQuestion] = optionIndex;
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('questionCounter').textContent = `Pitanje ${currentQuestion + 1} od ${questions.length}`;
+        }
+
+        function updateControls() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const finishBtn = document.getElementById('finishBtn');
+
+            prevBtn.style.display = currentQuestion === 0 ? 'none' : 'block';
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                finishBtn.classList.add('hidden');
+            }
+
+            nextBtn.disabled = answers[currentQuestion] === undefined;
+        }
+
+        function finishTest() {
+            calculateResults();
+        }
+
+        function calculateResults() {
+            let score = 0;
+            
+            // Calculate score
+            for (let i = 0; i < answers.length; i++) {
+                if (answers[i] === questions[i].correct) {
+                    score++;
+                }
+            }
+
+            // Determine level based on score
+            let level, levelClass, description;
+            
+            if (score <= 5) {
+                level = "A1 - Početnik";
+                levelClass = "level-a1";
+                description = "Razumete osnove španskog jezika. Možete da se predstavite i vodite jednostavne razgovore.";
+            } else if (score <= 10) {
+                level = "A2 - Osnovni";
+                levelClass = "level-a2";
+                description = "Imate solid osnov. Možete da komunicirate u rutinskim situacijama.";
+            } else if (score <= 15) {
+                level = "B1 - Srednji";
+                levelClass = "level-b1";
+                description = "Nezavisan korisnik. Možete da se sporazumevate u većini situacija tokom putovanja.";
+            } else if (score <= 20) {
+                level = "B2 - Viši srednji";
+                levelClass = "level-b2";
+                description = "Napredni korisnik. Razumete složene tekstove i možete da diskutujete o apstraktnim temama.";
+            } else if (score <= 23) {
+                level = "C1 - Napredni";
+                levelClass = "level-c1";
+                description = "Odličan nivo! Tečno se izražavate i razumete gotovo sve što čujete ili čitate.";
+            } else {
+                level = "C2 - Stručnjak";
+                levelClass = "level-c2";
+                description = "Izvanredan nivo! Vaše znanje španskog je skoro na nivou izvornog govornika.";
+            }
+
+            // Show results
+            document.getElementById('testContent').classList.add('hidden');
+            document.getElementById('controls').style.display = 'none';
+            document.getElementById('results').classList.remove('hidden');
+            
+            // Animate score
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreAngle = (score / questions.length) * 360;
+            scoreCircle.style.setProperty('--score-angle', scoreAngle + 'deg');
+            
+            // Animate number counting
+            const scoreNumber = document.getElementById('scoreNumber');
+            let currentScore = 0;
+            const scoreInterval = setInterval(() => {
+                if (currentScore <= score) {
+                    scoreNumber.textContent = currentScore;
+                    currentScore++;
+                } else {
+                    clearInterval(scoreInterval);
+                }
+            }, 50);
+
+            document.getElementById('levelBadge').textContent = level;
+            document.getElementById('levelBadge').className = `level-badge ${levelClass}`;
+            document.getElementById('levelDescription').innerHTML = `
+                <p style="font-size: 1.1em; margin: 20px 0; line-height: 1.6;">${description}</p>
+                <p style="color: #666;"><strong>Tačnih odgovora: ${score} od ${questions.length}</strong></p>
+            `;
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            currentSection = "";
+            
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('instructions').classList.remove('hidden');
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
